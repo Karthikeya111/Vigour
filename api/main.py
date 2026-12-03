@@ -81,6 +81,10 @@ class FinalPlanResponse(BaseModel):
     approved_at: str
 
 
+# A traveler can send a draft back this many times before they must approve it.
+MAX_REVISIONS = 3
+
+
 # ── In-memory plan registry ────────────────────────────────────────────────────
 # Maps plan_id -> metadata (created_at, thread_config, etc.)
 plan_registry: dict[str, dict] = {}
@@ -276,7 +280,12 @@ async def submit_review(plan_id: str, body: ReviewInput):
     # Inject HITL decision into state
     # On approve, immediately move to 'finalizing' so polling stops showing review buttons
     current_revision_count = snapshot.values.get("revision_count", 0)
-    next_stage = "finalizing" if body.action == "approve" else "awaiting_review"
+    if body.action != "approve" and current_revision_count >= MAX_REVISIONS:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Revision limit reached ({MAX_REVISIONS}). Approve the current draft or start a new plan.",
+        )
+    next_stage = "finalizing" if body.action == "approve" else "revision"
     update_payload = {
         "hitl_action": body.action,
         "hitl_feedback": body.feedback or "",

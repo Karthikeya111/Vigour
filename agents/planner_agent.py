@@ -193,6 +193,5 @@ The itinerary must include:
     return {
         "draft_itinerary": draft_itinerary,
         "workflow_stage": "awaiting_review",
-        "revision_count": revision_count + (1 if revision_count > 0 else 0),
         "messages": [HumanMessage(content=f"[Draft itinerary created for {destination}]")],
     }

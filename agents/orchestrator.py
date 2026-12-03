@@ -60,11 +60,10 @@ def human_review(state: TravelState) -> dict:
     """
     This node is the HITL interrupt point.
     LangGraph will pause here and wait for external input via the checkpoint system.
-    The node itself just marks the stage — the actual wait is handled by the interrupt.
+    The planner sets "awaiting_review" before the pause, and the API sets "finalizing"
+    or "revision" when it resumes, so this node must not overwrite the stage.
     """
-    return {
-        "workflow_stage": "awaiting_review",
-    }
+    return {}
 
 
 # ── Routing logic ──────────────────────────────────────────────────────────────

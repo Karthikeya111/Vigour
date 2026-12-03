@@ -1,23 +1,15 @@
-import sys
+"""Entry point: loads .env, then starts the API and web UI on port 8000."""
 import os
+import sys
 
-# Load .env FIRST before any other imports
 from dotenv import load_dotenv
-load_dotenv(override=True)
 
-# Verify key loaded (debug - remove after fix)
-key = os.getenv("GOOGLE_API_KEY", "NOT FOUND")
-print(f"[DEBUG] GOOGLE_API_KEY loaded: {key[:8]}..." if key != "NOT FOUND" else "[DEBUG] GOOGLE_API_KEY NOT FOUND!")
+# Load .env before importing anything that reads environment variables.
+load_dotenv()
 
-sys.path.insert(0, os.path.dirname(__file__))
-
-import uvicorn
+import uvicorn  # noqa: E402
 
 if __name__ == "__main__":
-    uvicorn.run(
-        "api.main:app",
-        host="0.0.0.0",
-        port=8000,
-        reload=False,   # <-- set to False so env vars don't get lost on reload
-        log_level="info",
-    )
+    if not os.getenv("GOOGLE_API_KEY"):
+        sys.exit("GOOGLE_API_KEY is not set. Copy .env.example to .env and add your key.")
+    uvicorn.run("api.main:app", host="127.0.0.1", port=8000, log_level="info")
